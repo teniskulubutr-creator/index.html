@@ -26,7 +26,11 @@
         <div id="header-status" class="text-[11px] text-slate-400">Odds API + ESPN + İY/2Y Motoru</div>
       </div>
     </div>
-      <script>
+    <div class="flex items-center gap-1.5">
+      <button id="btn-wa-copy" type="button" class="px-2.5 py-1.5 rounded-xl bg-green-500/15 hover:bg-green-500/25 border border-green-500/30 text-green-300 text-xs font-semibold flex items-center gap-1">
+        <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>WP</span>
+      </button>
+      <button id="btn-espn-sync" type="button" class="px-2.5 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300   <script>
     const CFG_KEY = 'ultra_bot_v18_cfg';
     const CACHE_PREFIX = 'odds_cache_v18_';
     const CACHE_TTL_MS = 20 * 60 * 1000;
@@ -72,6 +76,7 @@
     }
     function showBanner(msg, type = 'info') {
       const el = document.getElementById('banner-box');
+      if (!el) return;
       el.className = `rounded-2xl p-3 border text-xs ${type === 'err' ? 'bg-rose-950/70 border-rose-500/40 text-rose-200' : 'bg-indigo-950/60 border-indigo-500/40 text-indigo-200'}`;
       el.textContent = msg;
       el.classList.remove('hidden');
@@ -304,7 +309,7 @@
 
     async function scanAll(force = false) {
       const icon = document.getElementById('scan-icon');
-      icon.classList.add('animate-spin');
+      if (icon) icon.classList.add('animate-spin');
       try {
         if (!Object.keys(state.teamStats).length) await syncEspnStatsAndInjuries();
         let events = null;
@@ -331,7 +336,7 @@
       } catch (e) {
         showBanner(`Tarama hatası: ${e.message}`, 'err');
       } finally {
-        icon.classList.remove('animate-spin');
+        if (icon) icon.classList.remove('animate-spin');
       }
     }
 
@@ -428,26 +433,26 @@
       }
     }
 
-    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
-      state.activeTab = b.dataset.tab;
-      document.getElementById('tab-live').classList.toggle('hidden', state.activeTab !== 'live');
-      document.getElementById('tab-htft').classList.toggle('hidden', state.activeTab !== 'htft');
-      document.getElementById('tab-settings').classList.toggle('hidden', state.activeTab !== 'settings');
-      document.querySelectorAll('.tab-btn').forEach(x => x.className = `tab-btn flex items-center justify-center gap-1.5 text-xs font-semibold ${x === b ? 'text-emerald-400' : 'text-slate-400'}`);
-    }));
-    document.querySelectorAll('.flt-btn').forEach(b => b.addEventListener('click', () => {
-      state.filter = b.dataset.filter;
-      document.querySelectorAll('.flt-btn').forEach(x => x.className = `flt-btn px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ${x === b ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-700'}`);
-      render();
-    }));
-    document.getElementById('htft-sort').addEventListener('change', e => { state.htftSort = e.target.value; render(); });
-    document.getElementById('btn-wa-copy').addEventListener('click', copyWhatsApp);
-    document.getElementById('btn-espn-sync').addEventListener('click', async () => { await syncEspnStatsAndInjuries(); await scanAll(false); });
-    document.getElementById('btn-scan').addEventListener('click', () => scanAll(true));
-    document.getElementById('btn-save-cfg').addEventListener('click', async () => { saveCfg(); document.querySelector('.tab-btn[data-tab="live"]').click(); await scanAll(true); });
-    document.getElementById('btn-clear-cache').addEventListener('click', clearOddsCache);
-
     window.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+        state.activeTab = b.dataset.tab;
+        document.getElementById('tab-live').classList.toggle('hidden', state.activeTab !== 'live');
+        document.getElementById('tab-htft').classList.toggle('hidden', state.activeTab !== 'htft');
+        document.getElementById('tab-settings').classList.toggle('hidden', state.activeTab !== 'settings');
+        document.querySelectorAll('.tab-btn').forEach(x => x.className = `tab-btn flex items-center justify-center gap-1.5 text-xs font-semibold ${x === b ? 'text-emerald-400' : 'text-slate-400'}`);
+      }));
+      document.querySelectorAll('.flt-btn').forEach(b => b.addEventListener('click', () => {
+        state.filter = b.dataset.filter;
+        document.querySelectorAll('.flt-btn').forEach(x => x.className = `flt-btn px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ${x === b ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-700'}`);
+        render();
+      }));
+      document.getElementById('htft-sort').addEventListener('change', e => { state.htftSort = e.target.value; render(); });
+      document.getElementById('btn-wa-copy').addEventListener('click', copyWhatsApp);
+      document.getElementById('btn-espn-sync').addEventListener('click', async () => { await syncEspnStatsAndInjuries(); await scanAll(false); });
+      document.getElementById('btn-scan').addEventListener('click', () => scanAll(true));
+      document.getElementById('btn-save-cfg').addEventListener('click', async () => { saveCfg(); document.querySelector('.tab-btn[data-tab="live"]').click(); await scanAll(true); });
+      document.getElementById('btn-clear-cache').addEventListener('click', clearOddsCache);
+
       loadCfg();
       scanAll(false);
       if (window.lucide) lucide.createIcons();
