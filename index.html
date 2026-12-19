@@ -31,8 +31,129 @@
         <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>WP</span>
       </button>
       <button id="btn-espn-sync" type="button" class="px-2.5 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">ESPN</button>
-      <button id="btn-scan" type="button"
-          <script>
+      <button id="btn-scan" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold flex items-center gap-1.5">
+        <i data-lucide="refresh-cw" id="scan-icon" class="w-3.5 h-3.5"></i>
+        <span>Tara</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="w-full max-w-2xl px-4 pt-4 flex-1 space-y-4">
+    <div class="grid grid-cols-4 gap-2">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5">
+        <div class="text-[10px] text-slate-400">Maç</div>
+        <div id="kpi-matches" class="text-lg font-extrabold text-white">0</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5">
+        <div class="text-[10px] text-slate-400">ESPN Takım</div>
+        <div id="kpi-teams" class="text-lg font-extrabold text-indigo-400">0</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5">
+        <div class="text-[10px] text-slate-400">Sakatlık</div>
+        <div id="kpi-injuries" class="text-lg font-extrabold text-amber-400">0</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5">
+        <div class="text-[10px] text-slate-400">Uyumlu +EV</div>
+        <div id="kpi-aligned" class="text-lg font-extrabold text-emerald-400">0</div>
+      </div>
+    </div>
+
+    <div id="banner-box" class="hidden rounded-2xl p-3 border text-xs"></div>
+
+    <section id="tab-live" class="space-y-3">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button type="button" data-filter="all" class="flt-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500 text-slate-950 shrink-0">Tümü</button>
+        <button type="button" data-filter="aligned" class="flt-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">Model Uyumlu</button>
+        <button type="button" data-filter="inj" class="flt-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">Sakatlık Etkili</button>
+        <button type="button" data-filter="ev" class="flt-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">+EV Sinyal</button>
+      </div>
+      <div id="matches-list" class="space-y-3"></div>
+    </section>
+
+    <section id="tab-htft" class="hidden space-y-3">
+      <div class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-2xl p-2.5">
+        <span class="text-xs text-slate-300 font-semibold">Sıralama (İY / 2Y)</span>
+        <select id="htft-sort" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white">
+          <option value="iyBest">İY En Yüksek Olasılık</option>
+          <option value="shBest">2Y En Yüksek Olasılık</option>
+          <option value="iy15Over">İY 1.5 Üst Olasılığı</option>
+          <option value="iyBtts">İY KG Var Olasılığı</option>
+        </select>
+      </div>
+      <div id="htft-list" class="space-y-3"></div>
+    </section>
+
+    <section id="tab-settings" class="hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-white">The Odds API &amp; Model Ayarları</h2>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">API Anahtarı (v4)</label>
+          <input id="cfg-apikey" type="password" placeholder="The Odds API key" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Lig (16 Lig / Tümü)</label>
+            <select id="cfg-sport" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="soccer_turkey_super_league">Türkiye Süper Lig</option>
+              <option value="soccer_epl">İngiltere Premier Lig</option>
+              <option value="soccer_spain_la_liga">İspanya La Liga</option>
+              <option value="soccer_germany_bundesliga">Almanya Bundesliga</option>
+              <option value="soccer_italy_serie_a">İtalya Serie A</option>
+              <option value="soccer_france_ligue_one">Fransa Ligue 1</option>
+              <option value="soccer_netherlands_eredivisie">Hollanda Eredivisie</option>
+              <option value="soccer_portugal_primeira_liga">Portekiz Primeira Liga</option>
+              <option value="soccer_belgium_first_div">Belçika Pro League</option>
+              <option value="soccer_scotland_premiership">İskoçya Premiership</option>
+              <option value="soccer_austria_bundesliga">Avusturya Bundesliga</option>
+              <option value="soccer_switzerland_superleague">İsviçre Süper Lig</option>
+              <option value="soccer_greece_super_league">Yunanistan Süper Lig</option>
+              <option value="soccer_denmark_superliga">Danimarka Superliga</option>
+              <option value="soccer_uefa_champs_league">UEFA Şampiyonlar Ligi</option>
+              <option value="soccer_uefa_europa_league">UEFA Avrupa Ligi</option>
+              <option value="upcoming">Tüm Yaklaşan / Canlı</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Marketler</label>
+            <select id="cfg-markets" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="h2h,totals,spreads">MS + Alt/Üst + Handikap</option>
+              <option value="h2h,totals">MS + Alt/Üst</option>
+              <option value="h2h">Sadece MS (1-X-2)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">İstatistik Ağırlığı (%)</label>
+            <input id="cfg-stat-weight" type="number" min="0" max="70" value="35" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Sakatlık Cezası / Kişi</label>
+            <input id="cfg-inj-penalty" type="number" step="0.01" min="0" max="0.12" value="0.035" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-save-cfg" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">Kaydet ve Tara</button>
+          <button id="btn-clear-cache" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs">Önbelleği Temizle</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#0d1322]/95 backdrop-blur-lg border-t border-slate-800 flex justify-center">
+    <div class="w-full max-w-2xl grid grid-cols-3 h-14">
+      <button type="button" data-tab="live" class="tab-btn flex items-center justify-center gap-1.5 text-emerald-400 text-xs font-semibold">
+        <i data-lucide="activity" class="w-4 h-4"></i><span>Ultra Analiz</span>
+      </button>
+      <button type="button" data-tab="htft" class="tab-btn flex items-center justify-center gap-1.5 text-slate-400 text-xs font-semibold">
+        <i data-lucide="clock" class="w-4 h-4"></i><span>İY / 2Y Sonuç</span>
+      </button>
+      <button type="button" data-tab="settings" class="tab-btn flex items-center justify-center gap-1.5 text-slate-400 text-xs font-semibold">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>API &amp; Ağırlık</span>
+      </button>
+    </div>
+  </nav>
+    <script>
     const CFG_KEY = 'ultra_bot_v18_cfg';
     const CACHE_PREFIX = 'odds_cache_v18_';
     const CACHE_TTL_MS = 20 * 60 * 1000;
