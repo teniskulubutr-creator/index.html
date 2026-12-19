@@ -1,0 +1,65 @@
+name: Update Football Stats JSON
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Fetch ESPN standings & build stats.json
+        run: |
+          node -e '
+          const SLUGS = {
+            "uefa.champions": 1.03, "uefa.europa": 1.00, "uefa.europa.conf": 0.99,
+            "tur.1": 1.00, "eng.1": 1.05, "eng.2": 0.98, "ger.1": 1.12, "ger.2": 1.06,
+            "esp.1": 0.93, "ita.1": 0.96, "fra.1": 0.98, "fra.2": 0.90, "ned.1": 1.10,
+            "bel.1": 1.04, "sui.1": 1.05
+          };
+          const norm = s => (s||"").toLowerCase()
+            .replace(/\b(fc|cf|sc|ac|as|fk|sk|afc|sv|vfl|fsv|ud|rc|cd|rcd|atletico|atlético|sporting cp|united|city)\b/g,"")
+            .replace(/[^a-z0-9ğüşıöç]/g,"").trim();
+          (async () => {
+            const teams = {};
+            for (const slug of Object.keys(SLUGS)) {
+              try {
+                const r = await fetch(`https://site.api.espn.com/apis/v2/sports/soccer/${slug}/standings`);
+                if (!r.ok) continue;
+                const j = await r.json();
+                const entries = j?.children?.[0]?.standings?.entries || j?.standings?.entries || [];
+                entries.forEach((e, idx) => {
+                  const name = e.team?.displayName || e.team?.shortDisplayName || "";
+                  if (!name) return;
+                  const st = Object.fromEntries((e.stats||[]).map(x => [x.name, Number(x.value)]));
+                  const gp = Math.max(1, st.gamesPlayed || 1);
+                  const gf = (st.pointsFor ?? st.goalsFor ?? 0) / gp;
+                  const ga = (st.pointsAgainst ?? st.goalsAgainst ?? 0) / gp;
+                  const pts = st.points || 0;
+                  teams[norm(name)] = {
+                    pos: st.rank || (idx + 1),
+                    gf: +gf.toFixed(2),
+                    ga: +ga.toFixed(2),
+                    form: Math.min(15, Math.max(0, Math.round((pts / (gp * 3)) * 15)))
+                  };
+                });
+              } catch (_) {}
+            }
+            const fs = require("fs");
+            fs.writeFileSync("stats.json", JSON.stringify({ updatedAt: new Date().toISOString(), teams }, null, 2));
+            console.log("Teams written:", Object.keys(teams).length);
+          })();
+          '
+      - name: Commit stats.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add stats.json
+          git diff --staged --quiet || (git commit -m "chore: update stats.json" && git push)
